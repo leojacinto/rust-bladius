@@ -192,13 +192,43 @@ def main() -> None:
         <figcaption>Structured audit trail showing verdicts, redacted counts, and linked tasks inside x_snc_rustbladius.</figcaption>
       </figure>
 
-      <h2 id="why-rust">2. Why Rust/WASM Instead of an LLM at the Intake Boundary?</h2>
+      <h2 id="why-rust">2. Why Rust/WASM at the Intake Boundary?</h2>
       <p>JavaScript runs the ServiceNow UI and REST calls cleanly; compiled Rust/WASM accelerates the deterministic security and cryptographic boundary right beside it.</p>
       <ul>
         <li><strong>Zero-exposure boundary:</strong> You cannot send raw secrets to a cloud LLM to keep them off the wire. Even an on-prem LLM still moves raw files across corporate proxies, API logs, and shared GPU VRAM. Browser Rust/WASM stays strictly in browser RAM.</li>
-        <li><strong>Speed and exactness:</strong> A 5 MB to 20 MB log dump is millions of LLM tokens. Rust/WASM scans 5 MB in ~250 ms on a standard laptop CPU while preserving every untouched byte bit-for-bit.</li>
+        <li><strong>Speed and exactness:</strong> A 5 MB to 20 MB log dump is millions of LLM tokens. Rust/WASM scans 5 MB in 161 to 254 ms on a standard laptop CPU while preserving every untouched byte bit-for-bit.</li>
         <li><strong>Real cryptography:</strong> LLMs cannot compute SHA-256 digests, AES-256-GCM encryption, or deterministic HMAC tokenization across tens of thousands of rows.</li>
       </ul>
+
+      <h3>Verified Benchmark on Perelandra: In-Platform JS vs. Browser-RAM Rust/WASM</h3>
+      <p>To measure the platform cost without Rust, the exact same 256 KB and 5 MB HAR payloads (bit-for-bit identical <code>raw_sha256</code> and identical finding counts) were benchmarked in a throwaway server-side JavaScript endpoint on Perelandra against Rust/WASM in browser RAM:</p>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Payload</th>
+              <th>In-Platform Rhino JS</th>
+              <th>Rust/WASM in Browser RAM</th>
+              <th>Speedup</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>256 KB</strong> (510 secrets, 1,396 PII)</td>
+              <td>277 ms (0.90 MB/s)</td>
+              <td><strong>26.7 ms</strong> (9.4 MB/s)</td>
+              <td><strong>10.4x</strong></td>
+            </tr>
+            <tr>
+              <td><strong>5 MB</strong> (10,166 secrets, 27,951 PII)</td>
+              <td>4,844 ms cold / 4,489 ms warm (1.03 - 1.11 MB/s)</td>
+              <td><strong>254.5 ms</strong> cold / <strong>161.5 ms</strong> warm (19.6 - 31.0 MB/s)</td>
+              <td><strong>19x to 28x</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>On the 5 MB payload, native Java <code>GlideDigest</code> SHA-256 took only 7 to 8 ms, while the Rhino JS scrubbing loop itself held a Perelandra app-node worker thread for 4.5 to 4.8 seconds, after raw secrets would already have crossed the wire.</p>
 
       <h2 id="stored-rules">3. Rules Stored in ServiceNow (Zero Rust Rebuilds)</h2>
       <p>Instead of hardcoding company-specific secret prefixes in Rust, custom rules sit in the ServiceNow table <code>x_snc_rustbladius_rule</code>. On page load, Rust/WASM fetches active rows and compiles them into a fast matcher in under 1 millisecond.</p>
@@ -274,6 +304,10 @@ main{{margin-left:280px;padding:88px 40px 80px;}}
 figure.shot{{margin:16px 0 24px;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(11,20,23,.06);}}
 figure.shot img{{display:block;width:100%;height:auto;cursor:zoom-in;}}
 figure.shot figcaption{{padding:10px 14px;font-size:13.5px;color:var(--ink2);background:#f7f7f5;}}
+.tablewrap{{overflow-x:auto;margin:16px 0 22px;}}
+table{{border-collapse:collapse;width:100%;background:var(--card);border-radius:10px;overflow:hidden;font-size:14.5px;}}
+th,td{{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}}
+th{{background:#e3e2de;font-weight:600;color:var(--ink);}}
 ul,ol{{padding-left:24px;margin:0 0 16px;}}
 li{{margin:6px 0;}}
 .guide-foot{{margin-top:64px;color:var(--ink3);font-size:13px;}}

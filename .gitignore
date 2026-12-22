@@ -23,5 +23,8 @@ promo/build/
 promo/live_shots/
 promo/*.mp4
 
+# Throwaway platform baseline benchmark
+rb_baseline/
+
 # OS
 .DS_Store
