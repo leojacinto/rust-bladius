@@ -241,7 +241,7 @@ def main() -> None:
       <p><strong>ServiceNow Vault</strong> owns platform-level protection: Cloud Encryption at rest, Sensitive Data Discovery and Data Privacy (including two-way PII masking for Now Assist prompts and clone anonymization), and proxy-based Edge Encryption. <strong>Rust Bladius</strong> sits upstream in browser RAM to stop raw HAR and debug-log leaks before byte #1 leaves the laptop, then hands clean attachments into OOTB <code>sys_attachment</code>, Vault, and Now Assist.</p>
 
       <h2 id="run-locally">5. Clone and Deploy</h2>
-      <p>The full source code (Rust workspace, Lux UI, EmployeeWorks Service Portal widget, Fluent metadata, and square promo scripts) is available on GitHub at <a href="https://github.com/leojacinto/rust-bladius" target="_blank" rel="noopener noreferrer">github.com/leojacinto/rust-bladius</a>.</p>
+      <p>The full source code (Rust workspace, Lux UI, EmployeeWorks Service Portal widget, and Fluent metadata) is available on GitHub at <a href="https://github.com/leojacinto/rust-bladius" target="_blank" rel="noopener noreferrer">github.com/leojacinto/rust-bladius</a>.</p>
       <div class="pre-wrap"><button type="button" class="copy-btn">Copy</button><pre><code>git clone https://github.com/leojacinto/rust-bladius.git
 cd rust-bladius
 npm install

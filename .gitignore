@@ -18,10 +18,8 @@ target/
 rust/target/
 rust/pkg/
 
-# Heavy / intermediate promo render artifacts
-promo/build/
-promo/live_shots/
-promo/*.mp4
+# Heavy / intermediate promo render artifacts and scripts (kept local only)
+promo/
 
 # Throwaway platform baseline benchmark
 rb_baseline/
