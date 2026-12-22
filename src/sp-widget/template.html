@@ -1,0 +1,82 @@
+<div style="background:#ffffff;border:1px solid #d7dee7;border-radius:6px;padding:14px 16px;color:#0f172a;font-family:inherit;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+    <span style="font-size:14px;font-weight:700;color:#0b3c5d;">Rust Bladius: Zero-Exposure Log Scrubber</span>
+    <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475569;">
+      WASM {{c.wasmKb}} KB | SN Rules: {{c.rules.length}} | {{c.wasmReady ? 'Browser RAM Ready' : 'Loading...'}}
+    </span>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+    <input
+      id="rb-sp-file"
+      type="file"
+      style="display:none;"
+      onchange="angular.element(this).scope().c.onFileSelected(this)"
+    />
+    <button
+      type="button"
+      ng-disabled="c.scanning || !c.wasmReady"
+      ng-click="c.openFilePicker()"
+      style="border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;border-radius:4px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;"
+    >
+      Choose HAR / Log
+    </button>
+    <button
+      type="button"
+      ng-disabled="c.scanning || !c.wasmReady"
+      ng-click="c.runSample(262144, 'checkout-sso-256kb.har.log')"
+      style="border:1px solid #0b3c5d;background:#0b3c5d;color:#ffffff;border-radius:4px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;"
+    >
+      Test 256 KB HAR
+    </button>
+    <button
+      type="button"
+      ng-disabled="c.scanning || !c.wasmReady"
+      ng-click="c.runSample(5242880, 'checkout-sso-5mb.har.log')"
+      style="border:1px solid #c2410c;background:#c2410c;color:#ffffff;border-radius:4px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;"
+    >
+      Test 5 MB HAR
+    </button>
+  </div>
+
+  <div ng-if="c.scanning" style="font-size:13px;color:#334155;padding:6px 0;">
+    Scanning locally in browser RAM...
+  </div>
+
+  <div ng-if="c.result">
+    <div
+      ng-style="c.result.report.policy_verdict === 'PASS'
+        ? {'border-left':'4px solid #15803d','background':'#f0fdf4'}
+        : c.result.report.policy_verdict === 'WARN'
+          ? {'border-left':'4px solid #b45309','background':'#fffbeb'}
+          : {'border-left':'4px solid #b91c1c','background':'#fef2f2'}"
+      style="padding:9px 12px;border-radius:4px;font-size:13px;margin-bottom:10px;"
+    >
+      <strong>{{c.result.report.policy_verdict}}</strong> ({{c.fileName}}, {{c.result.elapsedMs}} ms): {{c.result.report.verdict_reason}}
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:8px 10px;font-size:12px;">
+        Secrets Stripped
+        <strong style="display:block;font-size:16px;color:#b91c1c;">{{c.result.report.secret_count}}</strong>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:8px 10px;font-size:12px;">
+        PII Tokenized ({{c.result.report.unique_tokenized_identities}} HMAC IDs)
+        <strong style="display:block;font-size:16px;color:#b45309;">{{c.result.report.pii_count}}</strong>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:8px 10px;font-size:12px;">
+        Throughput (Rust/WASM)
+        <strong style="display:block;font-size:16px;color:#0f172a;">{{c.result.throughputMbSec}} MB/s</strong>
+      </div>
+    </div>
+
+    <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:6px 8px;word-break:break-all;margin-bottom:8px;">
+      RAW SHA-256: {{c.result.report.raw_sha256}}<br />
+      CLEAN SHA-256: {{c.result.report.sanitized_sha256}}
+    </div>
+
+    <div style="font-size:12px;color:#166534;background:#f0fdf4;border-left:4px solid #15803d;padding:7px 10px;border-radius:4px;">
+      Sanitized payload staged in browser RAM. Click <strong>Submit</strong> below to create one Incident with the clean attachment and SHA-256 proof.
+    </div>
+  </div>
+</div>

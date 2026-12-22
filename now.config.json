@@ -1,0 +1,13 @@
+{
+  "scope": "x_snc_rustbladius",
+  "scopeId": "4f8d2b19a6c34e70b9125d8e3a7c6041",
+  "name": "Rust Bladius: Zero-Exposure Evidence & Log Intake Gate",
+  "metadataDir": "src/plugin-xmls",
+  "appOutputDir": "dist-metadata/app",
+  "packageSourceCodeOnInstance": true,
+  "licensing": {
+    "enforceLicense": "none"
+  },
+  "description": "Zero-Exposure Evidence & Log Intake Gate running compiled Rust/WASM in browser RAM inside ServiceNow Lux.",
+  "ideCreated": "IDE"
+}

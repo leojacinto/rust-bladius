@@ -1,0 +1,13 @@
+{
+  "name": "Rust Bladius: Zero-Exposure Evidence & Log Intake Gate",
+  "projectId": "x_snc_rustbladius",
+  "basename": "rustbladius",
+  "landing": "/home",
+  "srcDir": "src/lux",
+  "development": {
+    "token": ""
+  },
+  "build": {
+    "exclude": ["**/*.test.js", "**/test/**", "promo/**", "screenshots/**", "rust/target/**", "rust/pkg/**"]
+  }
+}

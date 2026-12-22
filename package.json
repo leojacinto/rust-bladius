@@ -1,0 +1,39 @@
+{
+  "name": "x-snc-rustbladius",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rust Bladius: Zero-Exposure Evidence & Log Intake Gate (Rust + WASM + ServiceNow Fluent + Lux)",
+  "aiux": {
+    "basename": "rustbladius"
+  },
+  "scripts": {
+    "build:wasm": "wasm-pack build rust/crates/gate-wasm --target web --release --out-dir ../../pkg && node scripts/inline-wasm.mjs",
+    "test:rust": "cargo test --manifest-path rust/Cargo.toml",
+    "build": "now-sdk build",
+    "dev": "now-sdk run dev",
+    "deploy": "now-sdk install --auth perelandra",
+    "deploy:reinstall": "now-sdk install --reinstall --auth perelandra",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@servicenow/aiux": "latest",
+    "lit": "^3.2.1"
+  },
+  "devDependencies": {
+    "@babel/eslint-parser": "^7.28.0",
+    "@babel/plugin-proposal-decorators": "^7.29.0",
+    "@eslint/js": "^9.39.0",
+    "@servicenow/eslint-plugin-aiux-a11y": "latest",
+    "@servicenow/eslint-plugin-aiux-app": "latest",
+    "@servicenow/eslint-plugin-aiux-i18n": "latest",
+    "@servicenow/eslint-plugin-aiux-ssr": "latest",
+    "@servicenow/eslint-plugin-aiux-style": "latest",
+    "@servicenow/sdk": "4.14.3",
+    "eslint": "^9.0.0",
+    "globals": "^16.0.0"
+  },
+  "engines": {
+    "node": ">=24.14.1"
+  }
+}

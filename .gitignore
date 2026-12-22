@@ -1,0 +1,27 @@
+# Secrets and certificates
+.env
+.env.*
+*.pem
+*.jks
+*.key
+*.p12
+
+# Node / ServiceNow SDK build outputs
+node_modules/
+dist/
+dist-metadata/
+.aix/
+.now/
+target/
+
+# Rust build outputs
+rust/target/
+rust/pkg/
+
+# Heavy / intermediate promo render artifacts
+promo/build/
+promo/live_shots/
+promo/*.mp4
+
+# OS
+.DS_Store
