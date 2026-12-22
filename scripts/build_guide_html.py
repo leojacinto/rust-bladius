@@ -35,8 +35,34 @@ SHOTS = [
 ]
 
 
-def png_to_webp_data_uri(path: Path, max_w: int = 1360, quality: int = 84) -> str:
-    im = Image.open(path).convert("RGB")
+# Per-shot vertical trim/splice rules (in source pixels) to remove dead whitespace
+# in the .do guide without altering the square promo source captures.
+SHOT_CROPS = {
+    "policy_rules": ("splice", 305, 835),
+    "e2ee_vault": ("bottom", 716, 0),
+    "audit_log": ("splice", 382, 845),
+}
+
+
+def apply_shot_crop(key: str, im: Image.Image) -> Image.Image:
+    spec = SHOT_CROPS.get(key)
+    if not spec:
+        return im
+    mode, y_top, y_bot = spec
+    if mode == "bottom" and y_top < im.height:
+        return im.crop((0, 0, im.width, y_top))
+    if mode == "splice" and 0 < y_top < y_bot < im.height:
+        top = im.crop((0, 0, im.width, y_top))
+        bot = im.crop((0, y_bot, im.width, im.height))
+        out = Image.new("RGB", (im.width, top.height + bot.height))
+        out.paste(top, (0, 0))
+        out.paste(bot, (0, top.height))
+        return out
+    return im
+
+
+def png_to_webp_data_uri(key: str, path: Path, max_w: int = 1360, quality: int = 84) -> str:
+    im = apply_shot_crop(key, Image.open(path).convert("RGB"))
     if im.width > max_w:
         new_h = int(round(im.height * (max_w / float(im.width))))
         im = im.resize((max_w, new_h), Image.Resampling.LANCZOS)
@@ -53,7 +79,7 @@ def js_safe_json(obj: object) -> str:
 
 
 def main() -> None:
-    shots_map = {k: png_to_webp_data_uri(p) for k, p in SHOTS if p.exists()}
+    shots_map = {k: png_to_webp_data_uri(k, p) for k, p in SHOTS if p.exists()}
     rust_svg_text = RUST_SVG_PATH.read_text(encoding="utf-8")
     rust_svg_text = rust_svg_text.replace(' filter="url(#oxide-grain)"', '').replace(' filter="url(#oxide-grain-fall)"', '')
     rust_svg_text = rust_svg_text.replace('--dur: 1.00s;', '--dur: 1.50s;')
